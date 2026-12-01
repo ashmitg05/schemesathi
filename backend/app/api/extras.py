@@ -21,6 +21,7 @@ Corpus = Literal["sebi", "schemes"]
 DOC_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 FEEDBACK_MAX_BYTES = 5_000_000  # stop appending past this; it is a local JSONL, not a database
 explain_limiter = DailyLimiter(200)  # CPU-only, but it runs the cross-encoder on 30 passages
+feedback_limiter = DailyLimiter(settings.feedback_limit_per_day)
 
 
 # ---------- source PDFs (inline viewer) ----------
@@ -70,8 +71,14 @@ def _feedback_path() -> Path:
     return settings.data_dir / "feedback.jsonl"
 
 
+def _feedback_limited(request: Request) -> None:
+    ok, _ = feedback_limiter.hit(client_ip(request))
+    if not ok:
+        raise HTTPException(429, "Daily feedback limit reached. Try tomorrow.")
+
+
 @router.post("/feedback")
-def feedback(fb: FeedbackIn) -> dict:
+def feedback(fb: FeedbackIn, _: None = Depends(_feedback_limited)) -> dict:
     p = _feedback_path()
     if p.exists() and p.stat().st_size > FEEDBACK_MAX_BYTES:
         raise HTTPException(507, "Feedback store is full.")

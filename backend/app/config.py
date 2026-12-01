@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     # api
     cors_origins: str = "http://localhost:3000"  # comma-separated
     rate_limit_per_day: int = 20
+    feedback_limit_per_day: int = 30  # votes per IP per day; stops one client filling the store
     max_question_chars: int = 500
     answer_cache_size: int = 512
     warmup: bool = True

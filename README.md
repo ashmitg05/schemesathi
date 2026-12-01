@@ -167,6 +167,7 @@ All settings come from environment variables or `.env` (see `.env.example`); no 
 | `RELEVANCE_THRESHOLD` | 0.1 | Minimum rerank score before the LLM is called |
 | `QDRANT_URL`, `QDRANT_API_KEY` | embedded | Remote vector store for deployment |
 | `RATE_LIMIT_PER_DAY` | 20 | Questions per IP per day |
+| `FEEDBACK_LIMIT_PER_DAY` | 30 | Feedback votes per IP per day |
 
 ## Deployment
 
